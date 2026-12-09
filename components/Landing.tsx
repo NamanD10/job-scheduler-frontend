@@ -194,7 +194,7 @@ export default function Landing() {
             </div>
           
             {/* Features */}
-            <div className="border-t border-line py-20">
+            <div className="border-t border-line pt-20">
               <h2 className="text-xs text-muted mb-8">What you get</h2>
               <div className="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
                 {FEATURES.map((f) => (
@@ -208,7 +208,7 @@ export default function Landing() {
 
             {/* Use cases: full width, same as everything above */}
             <div className="w-full border border-line">
-              <div className="px-6 pt-5 text-xs text-muted">Good for</div>
+              <div className="px-6 pt-2 text-xs text-muted">Good for</div>
               <ul className="grid gap-px bg-line mt-4 border-t border-line sm:grid-cols-2 lg:grid-cols-4">
                 {USE_CASES.map((u) => (
                   <li key={u} className="bg-paper px-6 py-5 text-sm flex gap-2">
