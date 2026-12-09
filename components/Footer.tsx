@@ -32,10 +32,11 @@ export default function Footer() {
               <p>
                 Scheduling an HTTP call sounds trivial until you need it to be dependable: the retries, the backoff,
                 the “did it actually run?” question at 3am. Services like cron-job.org, EasyCron and Upstash QStash
-                solve this, and I wanted to understand what it takes to build one properly.
+                solve this, and I wanted to understand what it takes to build one properly while also trying to add more
+                visibility for the end user.
               </p>
               <p className="text-muted">
-                Pingr started as a BullMQ and Redis task queue and grew into a full hosted product with auth, per-user
+                Pingr started as Tasksmith, a BullMQ and Redis task queue and grew into a full hosted product with auth, per-user
                 dashboards, execution logging, failure alerts and SSRF protection. It&apos;s open source, so you can
                 read exactly how it works.
               </p>
