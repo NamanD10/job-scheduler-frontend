@@ -17,7 +17,7 @@ const mono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "TaskSmith",
+  title: "Pingr",
   description: "A hosted webhook and cron scheduler for developers.",
 };
 
