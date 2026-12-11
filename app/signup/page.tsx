@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { signUp, demoSignIn, ApiError } from "@/lib/api";
+import { signUp, signIn, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import ThemeToggle from "@/components/ThemeToggle";
 import OAuthButtons from "@/components/OAuthButtons";
@@ -32,9 +32,14 @@ export default function SignupPage() {
     }
   }
 
-  async function handleDemoSignIn() {
-    try {    
-      await demoSignIn();
+  async function handleDemoSignIn() {    
+    setError(null);
+    setSubmitting(true);
+    try {
+      const email = process.env.NEXT_PUBLIC_DEMO_EMAIL;
+      const password = process.env.NEXT_PUBLIC_DEMO_PASSWORD;
+      if(!email || !password) throw new Error("Demo credentials not configured");
+      await signIn(email, password);
       await refresh();
       router.push("/dashboard");
     } catch (err) {
