@@ -67,13 +67,6 @@ export async function signIn(email: string, password: string) {
   });
 }
 
-export async function demoSignIn() {
-  return request<{ user: AuthUser }>("/api/auth/sign-in/email", {
-    method: "POST",
-    body: JSON.stringify({ DEMO_EMAIL, DEMO_PASSWORD }),
-  });
-}
-
 export async function signOut() {
   return request<void>("/api/auth/sign-out", { method: "POST" });
 }
