@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { signIn, demoSignIn, ApiError } from "@/lib/api";
+import { signIn, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import ThemeToggle from "@/components/ThemeToggle";
 import OAuthButtons from "@/components/OAuthButtons";
