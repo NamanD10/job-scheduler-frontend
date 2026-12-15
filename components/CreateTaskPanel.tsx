@@ -62,6 +62,21 @@ export default function CreateTaskPanel({
     setHeaders((prev) => prev.filter((_, idx) => idx !== i));
   }
 
+  const hasContentType = headers.some((h) => h.key.trim().toLowerCase() === "content-type");
+
+  function addContentType() {
+    let value = "application/json";
+    if(reqBody.trim()){
+      try{
+        const parsed = JSON.parse(reqBody);
+        if(!parsed || typeof parsed !== "object") value = "text/plain";
+      } catch {
+        value = "text/plain";  //fallback on errors in parsing
+      }
+    }
+    setHeaders((prev) => [...prev, {key : "Content-Type", value}]);
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!user) return;
@@ -231,13 +246,24 @@ export default function CreateTaskPanel({
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <label className="block text-sm text-muted">Headers (optional)</label>
-              <button
-                type="button"
-                onClick={addHeader}
-                className="focus-ring text-xs text-muted hover:text-ink"
-              >
-                + Add Header
-              </button>
+              <div className="flex items-center gap-3">
+                {!hasContentType && (
+                  <button
+                    type="button"
+                    onClick={addContentType}
+                    className="focus-ring tex-xs text-muted hover:text-ink"
+                  >
+                    + Content-Type
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={addHeader}
+                  className="focus-ring text-xs text-muted hover:text-ink"
+                >
+                  + Add Header
+                </button>
+              </div>
             </div>
 
             <div className="space-y-2">
