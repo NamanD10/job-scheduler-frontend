@@ -251,7 +251,7 @@ export default function CreateTaskPanel({
                   <button
                     type="button"
                     onClick={addContentType}
-                    className="focus-ring tex-xs text-muted hover:text-ink"
+                    className="focus-ring text-xs text-muted hover:text-ink"
                   >
                     + Content-Type
                   </button>
