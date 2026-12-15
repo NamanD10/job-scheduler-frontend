@@ -32,6 +32,7 @@ export default function CreateTaskPanel({
   const [scheduleType, setScheduleType] = useState<ScheduleType>("immediate");
   const [scheduledAt, setScheduledAt] = useState("");
   const [repeatPattern, setRepeatPattern] = useState(CRON_PRESETS[2].value);
+  const [headers, setHeaders] = useState<{ key: string; value: string }[]>([]);
   const [reqBody, setReqBody] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -44,8 +45,36 @@ export default function CreateTaskPanel({
     setScheduleType("immediate");
     setScheduledAt("");
     setRepeatPattern(CRON_PRESETS[2].value);
+    setHeaders([]);
     setReqBody("");
     setError(null);
+  }
+
+  function updateHeader(i : number, field : "key" | "value", val : string) {
+    setHeaders((prev) => prev.map((h, idx) => (idx === i ? {...h, [field] : val} : h)));  
+  }
+
+  function addHeader() {
+    setHeaders((prev) => [...prev, { key : "", value : "" }]); 
+  }
+
+  function removeHeader(i : number) {
+    setHeaders((prev) => prev.filter((_, idx) => idx !== i));
+  }
+
+  const hasContentType = headers.some((h) => h.key.trim().toLowerCase() === "content-type");
+
+  function addContentType() {
+    let value = "application/json";
+    if(reqBody.trim()){
+      try{
+        const parsed = JSON.parse(reqBody);
+        if(!parsed || typeof parsed !== "object") value = "text/plain";
+      } catch {
+        value = "text/plain";  //fallback on errors in parsing
+      }
+    }
+    setHeaders((prev) => [...prev, {key : "Content-Type", value}]);
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -62,6 +91,12 @@ export default function CreateTaskPanel({
       }
     }
 
+    const headersObj : Record<string, string> = {};
+    for(const h of headers) {
+      const k = h.key.trim();
+      if (k) headersObj[k] = h.value; //blank key rows are ignored
+    }
+
     setSubmitting(true);
     try {
       await createTask({
@@ -74,6 +109,7 @@ export default function CreateTaskPanel({
           ? { scheduledAt: new Date(scheduledAt).toISOString() }
           : {}),
         ...(scheduleType === "repeatable" ? { repeatPattern } : {}),
+        ...(Object.keys(headersObj).length > 0 ? {headers: headersObj} : {}),
         ...(parsedBody !== undefined ? { reqBody: parsedBody } : {}),
       });
       reset();
@@ -206,6 +242,61 @@ export default function CreateTaskPanel({
               </div>
             </div>
           )}
+
+          <div>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="block text-sm text-muted">Headers (optional)</label>
+              <div className="flex items-center gap-3">
+                {!hasContentType && (
+                  <button
+                    type="button"
+                    onClick={addContentType}
+                    className="focus-ring tex-xs text-muted hover:text-ink"
+                  >
+                    + Content-Type
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={addHeader}
+                  className="focus-ring text-xs text-muted hover:text-ink"
+                >
+                  + Add Header
+                </button>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              {headers.map((h, i) => (
+                <div key={i} className="flex gap-2">
+                  <input
+                    value={h.key}
+                    onChange={(e) => updateHeader(i, "key", e.target.value)}  
+                    maxLength={200}
+                    placeholder="Authorization"
+                    aria-label="Header name"
+                    className="focus-ring w-2/5 border border-line bg-surface px-3 py-2 text-sm rounded-sm font-mono"
+                  />
+                  <input 
+                    value={h.value}
+                    onChange={(e) => updateHeader(i, "value", e.target.value)}
+                    maxLength={2000}
+                    placeholder="Bearer ..."
+                    aria-label="Header value"
+                    className="focus-ring flex-1 min-w-o border border-line bg-sruface px-3 py-2 texxt-sm rounded-sm font-mono"
+                  />
+                  <button 
+                    type="button"
+                    onClick={() => removeHeader(i)}
+                    aria-label="Remove header"
+                    className="focur-ring text-muted hover:text-failed px-2"
+                  >
+                    x
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
 
           <div>
             <label className="block text-sm mb-1.5 text-muted">Request body (optional, JSON)</label>
